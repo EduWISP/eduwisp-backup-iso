@@ -1,0 +1,6 @@
+---
+- name: Server di backup EduWISP
+  hosts: all
+  become: true
+  roles:
+    - role: ansible-eduwisp-backup

@@ -1,0 +1,112 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+"""Server EduWISP autorizzati a mandare i backup qui.
+
+  eduwisp-backup-server elenco
+  eduwisp-backup-server aggiungi NOME IP 'CHIAVE PUBBLICA' [QUOTA] [ORE]
+      NOME: nome del server EduWISP (anche nome del suo archivio); IP: da dove si collega;
+      CHIAVE: il contenuto di /root/.ssh/eduwisp_backup.pub sul server EduWISP;
+      QUOTA: spazio massimo, per esempio 50G (predefinita); ORE: avviso se non arriva un backup da tante ore (26).
+  eduwisp-backup-server togli NOME      la chiave non vale più; l'archivio resta sul disco
+  eduwisp-backup-server applica         riapplica la configurazione (dopo una modifica a mano)
+"""
+
+import ipaddress
+import json
+import os
+import re
+import subprocess
+import sys
+
+VARIABILI = "/etc/eduwisp-backup/variabili.json"
+BASE = "/opt/eduwisp-installa"
+REGISTRO = "/var/log/eduwisp-backup-server.log"
+TIPI = ("ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-rsa")
+
+
+def carica():
+    with open(VARIABILI) as f:
+        return json.load(f)
+
+
+def salva(v):
+    tmp = VARIABILI + ".nuovo"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(v, f, indent=1)
+    os.replace(tmp, VARIABILI)
+
+
+def applica():
+    print("Applico la configurazione (qualche minuto)…", flush=True)
+    with open(REGISTRO, "a") as log:
+        r = subprocess.run(["ansible-playbook", "-i", "localhost,", "-c", "local", "-e", "ansible_python_interpreter=/usr/bin/python3",
+                            "-e", "@" + VARIABILI, BASE + "/primo-avvio/backup.yml"], stdout=log, stderr=subprocess.STDOUT,
+                           env=dict(os.environ, ANSIBLE_ROLES_PATH=BASE, ANSIBLE_NOCOLOR="1", ANSIBLE_PIPELINING="1"))
+    if r.returncode:
+        sys.exit(f"Non riuscito: guarda {REGISTRO}")
+    print("Fatto.")
+
+
+def chiave_valida(testo):
+    parti = testo.split()
+    if len(parti) < 2 or parti[0] not in TIPI or not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", parti[1]):
+        return None
+    return " ".join(parti[:3])
+
+
+def main(args):
+    if os.geteuid():
+        sys.exit("Serve root.")
+    os.umask(0o077)
+    v = carica()
+    clienti = v.setdefault("eduwisp_bk_clients", [])
+    if args[:1] == ["elenco"]:
+        for c in clienti:
+            print(f"{c['name']}\t{c['address']}\tquota {c.get('quota', '')}\tavviso dopo {c.get('max_age_hours', '')} ore")
+        if not clienti:
+            print("Nessun server autorizzato.")
+        return
+    if args[:1] == ["applica"]:
+        return applica()
+    if args[:1] == ["togli"] and len(args) == 2:
+        prima = len(clienti)
+        v["eduwisp_bk_clients"] = [c for c in clienti if c["name"] != args[1]]
+        if len(v["eduwisp_bk_clients"]) == prima:
+            sys.exit(f"{args[1]} non è nell'elenco.")
+        salva(v)
+        return applica()
+    if args[:1] == ["aggiungi"] and 4 <= len(args) <= 6:
+        nome, ip, chiave = args[1], args[2], chiave_valida(args[3])
+        quota = args[4] if len(args) > 4 else "50G"
+        ore = args[5] if len(args) > 5 else "26"
+        if not re.fullmatch(r"[a-z0-9]([a-z0-9.-]{0,62}[a-z0-9])?", nome):
+            sys.exit("Nome: lettere minuscole, numeri, punti e trattini (per esempio family.example.org).")
+        try:
+            ipaddress.ip_address(ip)
+        except ValueError:
+            sys.exit("IP non valido.")
+        if not chiave:
+            sys.exit("Chiave: incolla la riga PUBBLICA di /root/.ssh/eduwisp_backup.pub, tra apici.")
+        if not re.fullmatch(r"\d{1,5}[GT]", quota) or not ore.isdecimal():
+            sys.exit("Quota: per esempio 50G; ore: un numero.")
+        if any(c["name"] == nome for c in clienti):
+            sys.exit(f"{nome} c'è già: prima «eduwisp-backup-server togli {nome}».")
+        clienti.append({"name": nome, "address": ip, "key": chiave, "quota": quota, "max_age_hours": int(ore)})
+        salva(v)
+        applica()
+        porta = next((r.split()[1] for r in subprocess.run(["sshd", "-T"], capture_output=True, text=True).stdout.splitlines()
+                      if r.startswith("port ")), "22")
+        indirizzo = subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.split()[0]
+        print(f"\nSul server {nome}, in ansible-eduwisp:\n  eduwisp_backup_repo: \"ssh://borg@{indirizzo}:{porta}/srv/borg/repos/{nome}\"")
+        print("Poi esporta subito chiave e passphrase dell'archivio e conservale fuori da entrambi i server.")
+        return
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except KeyboardInterrupt:
+        sys.exit("\nInterrotto.")
