@@ -22,7 +22,7 @@ Requisiti: PC o VM a 64 bit, 2 CPU, 2 GB di RAM, Internet durante l'installazion
    gpg --verify eduwisp-backup-*.iso.asc eduwisp-backup-*.iso
    ```
    Impronta della chiave: `4581 2A28 3534 41A7 D49E  637B E7FE 0850 F550 CB95`.
-2. Avvia dalla ISO e rispondi: dischi, rete (a mano), nome, rete di amministrazione e porta SSH, avvisi via email (facoltativi), password di root.
+2. Avvia dalla ISO e rispondi: dischi, rete (a mano), nome, rete di amministrazione e porta SSH, avvisi via email (facoltativi, ma senza email nessuno ti avvisa se un backup non arriva), password di root.
 3. Togli la ISO e riavvia. Il primo avvio configura tutto da solo in circa 5 minuti.
 4. **Primo accesso** entro 24 ore, dalla rete di amministrazione: `ssh -p PORTA root@IP`. Uno script obbligatorio fa cambiare la password, aggiungere e provare la chiave SSH, poi spegne l'accesso con password.
 5. **Pannello di gestione** ([ADR-0033](https://github.com/EduWISP/docs/blob/main/docs/decisioni/0033-pannello-web-di-gestione.md)): `https://IP:9443`, solo dalla rete di amministrazione. Utente `admin` con la password di root dell'installatore; al primo accesso si cambia e si collega un'app di autenticazione (TOTP).

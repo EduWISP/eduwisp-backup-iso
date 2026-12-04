@@ -164,7 +164,7 @@ class Installatore(Gtk.Window):
 
     def avvisi(self, b):
         b.add(etichetta("Facoltativo. Il server manda un'email se un backup non arriva, se il disco si riempie o se un servizio si ferma, "
-                        "più un riepilogo ogni mattina. Senza email gli avvisi restano solo nel registro.", "spiega"))
+                        "più un riepilogo ogni mattina. Senza email non arriva nessun avviso: dovrai controllare tu il pannello di gestione.", "spiega"))
         self.campo(b, "email", "Email a cui mandare gli avvisi")
         self.campo(b, "smtp", "Server di posta in uscita", aiuto="Per esempio mail.example.org")
         self.campo(b, "smtp_porta", "Porta", "587")
@@ -218,7 +218,7 @@ class Installatore(Gtk.Window):
         if passo == 6:
             self.conferma.set_active(False)
             archivi = self.r["archivi"] or self.r["disco"] + " (spazio che resta)"
-            avvisi = f"a {self.r['email']} tramite {self.r['smtp']}" if self.r["email"] else "solo nel registro"
+            avvisi = f"a {self.r['email']} tramite {self.r['smtp']}" if self.r["email"] else "nessuno (controlla tu il pannello)"
             self.testo_riepilogo.set_text(
                 f"Disco del sistema da cancellare: {self.r['disco']}\nArchivi: {archivi}\n\n"
                 f"Indirizzo: {self.r['ip']}   Gateway: {self.r['gateway']}\nDNS: {self.r['dns']}\n\n"
