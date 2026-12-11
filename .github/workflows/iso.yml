@@ -32,7 +32,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: iso
-          path: uscita/
+          path: output/
           retention-days: 7
           compression-level: 0
 
@@ -46,13 +46,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: iso
-          path: uscita
+          path: output
       - name: Release (versione di prova)
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" uscita/* --repo "$GITHUB_REPOSITORY" --prerelease --title "EduWISP Backup $TAG" \
+          gh release create "$TAG" output/* --repo "$GITHUB_REPOSITORY" --prerelease --title "EduWISP Backup $TAG" \
             --notes "Versione beta: solo dati di esempio, non per la produzione. Controlla l'impronta con: sha256sum -c *.sha256
 
           Beta: example data only, not for production."
