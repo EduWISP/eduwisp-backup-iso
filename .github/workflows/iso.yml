@@ -53,6 +53,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" uscita/* --repo "$GITHUB_REPOSITORY" --prerelease --title "EduWISP Backup $TAG" \
-            --notes "Versione alpha: solo dati di esempio, non per la produzione. Controlla l'impronta con: sha256sum -c *.sha256
+            --notes "Versione beta: solo dati di esempio, non per la produzione. Controlla l'impronta con: sha256sum -c *.sha256
 
-          Alpha: example data only, not for production."
+          Beta: example data only, not for production."

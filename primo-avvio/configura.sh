@@ -12,7 +12,7 @@ leggi() { cat "$R/$1" 2>/dev/null || true; }
 dmesg -n 1 || true
 kill -s SIGRTMIN+21 1 || true
 clear 2>/dev/null || true
-echo "EduWISP Backup, versione alpha: configurazione in corso (circa 5 minuti)."
+echo "EduWISP Backup, versione beta: configurazione in corso (circa 5 minuti)."
 echo "Registro: $REGISTRO"
 
 for _ in $(seq 1 30); do curl -fsS --max-time 5 -o /dev/null https://deb.debian.org && break; sleep 4; done
@@ -91,7 +91,7 @@ Scaduto? Entra qui come root e scrivi: eduwisp-start-config riapri
 F
   cat > /etc/issue <<F
 
-EduWISP Backup (alpha)   $NOME   IP $IP
+EduWISP Backup (beta)   $NOME   IP $IP
 Riceve solo archivi cifrati dai server EduWISP autorizzati: eduwisp-backup-server elenco
 Pannello di gestione: https://$IP:9443  (utente admin, la password di root scelta nell'installatore)
 Impronta del pannello (SHA-256): $PANNELLO
