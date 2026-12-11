@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  costruisci:
+  build:
     runs-on: ubuntu-latest
     container:
       image: debian:trixie
@@ -24,11 +24,11 @@ jobs:
       - name: Ruolo e parti comuni ai commit fissati
         run: |
           git clone -q https://github.com/EduWISP/ansible-eduwisp-backup /tmp/ansible-eduwisp-backup
-          git -C /tmp/ansible-eduwisp-backup cat-file -e "$(cat RUOLO)^{commit}"
+          git -C /tmp/ansible-eduwisp-backup cat-file -e "$(cat ROLE)^{commit}"
           git clone -q https://github.com/EduWISP/eduwisp-family-iso /tmp/eduwisp-family-iso
-          git -C /tmp/eduwisp-family-iso cat-file -e "$(cat COMUNE)^{commit}"
+          git -C /tmp/eduwisp-family-iso cat-file -e "$(cat COMMON)^{commit}"
       - name: Costruisce la ISO
-        run: ./costruisci.sh /tmp/ansible-eduwisp-backup "$(cat RUOLO)" /tmp/eduwisp-family-iso "$(cat COMUNE)"
+        run: ./build.sh /tmp/ansible-eduwisp-backup "$(cat ROLE)" /tmp/eduwisp-family-iso "$(cat COMMON)"
       - uses: actions/upload-artifact@v4
         with:
           name: iso
@@ -36,9 +36,9 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-  pubblica:
+  publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: costruisci
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write

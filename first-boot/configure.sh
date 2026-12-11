@@ -1,10 +1,10 @@
 #!/bin/bash
 # Primo avvio: configura il server di backup con le risposte date nell'installatore, senza altre domande.
 set -euo pipefail
-BASE=/opt/eduwisp-installa
-STATO=/var/lib/eduwisp-installa
+BASE=/opt/eduwisp-install
+STATO=/var/lib/eduwisp-install
 R=$STATO/risposte
-REGISTRO=/var/lib/eduwisp-installa/registro.log
+REGISTRO=/var/lib/eduwisp-install/registro.log
 VARIABILI=/etc/eduwisp-backup/variabili.json
 umask 077
 leggi() { cat "$R/$1" 2>/dev/null || true; }
@@ -63,27 +63,27 @@ fi
 : > "$REGISTRO"
 umask 022
 if ANSIBLE_ROLES_PATH=$BASE ANSIBLE_NOCOLOR=1 ANSIBLE_PIPELINING=1 ansible-playbook -i localhost, -c local \
-    -e ansible_python_interpreter=/usr/bin/python3 -e "@$VARIABILI" "$BASE/primo-avvio/backup.yml" 2>&1 | tee "$REGISTRO" | grep --line-buffered '^TASK'; then
+    -e ansible_python_interpreter=/usr/bin/python3 -e "@$VARIABILI" "$BASE/first-boot/backup.yml" 2>&1 | tee "$REGISTRO" | grep --line-buffered '^TASK'; then
   find "$R" -type f -exec shred -u {} +
   rmdir "$R"
   touch "$STATO/fatto"
   IP=$(hostname -I | awk '{print $1}')
   # Primo accesso obbligatorio via SSH: si apre solo adesso, a firewall attivo.
-  install -m 0755 "$BASE/primo-avvio/eduwisp-start-config" /usr/local/sbin/eduwisp-start-config
-  install -m 0644 "$BASE"/primo-avvio/eduwisp-primo-accesso.{service,timer} /etc/systemd/system/
+  install -m 0755 "$BASE/first-boot/eduwisp-start-config" /usr/local/sbin/eduwisp-start-config
+  install -m 0644 "$BASE"/first-boot/eduwisp-first-login.{service,timer} /etc/systemd/system/
   systemctl daemon-reload
-  systemctl enable eduwisp-primo-accesso.service
+  systemctl enable eduwisp-first-login.service
   eduwisp-start-config riapri
   # Pannello web di gestione (ADR-0033): stesse reti di SSH, certificato proprio. Nessun sito web qui.
   python3 -c 'import json, sys; print(json.dumps({"porta": 9443, "reti": [sys.argv[1]], "nome": sys.argv[2], "sito": ""}))' \
-    "$AMMINISTRAZIONE" "$NOME" > /etc/eduwisp-gestione/conf.json
-  chmod 0644 /etc/eduwisp-gestione/conf.json
-  PANNELLO=$(eduwisp-gestione certificato)
-  systemctl enable --now eduwisp-gestione.service
+    "$AMMINISTRAZIONE" "$NOME" > /etc/eduwisp-management/conf.json
+  chmod 0644 /etc/eduwisp-management/conf.json
+  PANNELLO=$(eduwisp-management certificato)
+  systemctl enable --now eduwisp-management.service
   PORTA=$(sshd -T | awk '$1 == "port" {print $2; exit}')
   IMPRONTA=$(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | awk '{print $2}')
   mkdir -p /etc/issue.d
-  cat > /etc/issue.d/eduwisp-primo-accesso.issue <<F
+  cat > /etc/issue.d/eduwisp-first-login.issue <<F
 PRIMO ACCESSO entro 24 ore, dalla rete di amministrazione:  ssh -p $PORTA root@$IP
 Impronta del server (ED25519): $IMPRONTA
 Scaduto? Entra qui come root e scrivi: eduwisp-start-config riapri
@@ -98,7 +98,7 @@ Impronta del pannello (SHA-256): $PANNELLO
 
 F
   cat /etc/issue
-  systemctl is-active ssh nftables eduwisp-gestione | tr '\n' ' '
+  systemctl is-active ssh nftables eduwisp-management | tr '\n' ' '
 else
   echo "Configurazione non riuscita. Registro: $REGISTRO. Al prossimo avvio si riprova."
   exit 1
