@@ -16,13 +16,13 @@ import subprocess
 import sys
 import time
 
-import risposte as controlli
+import answers as checks
 
 T = "/target"
 SISTEMA = "/run/live/medium/eduwisp/sistema.squashfs"
 INSTALLA = "/run/live/medium/eduwisp/installa"
-REGISTRO = "/var/log/eduwisp-installatore.log"
-STATO = "/var/lib/eduwisp-installa"
+REGISTRO = "/var/log/eduwisp-installer.log"
+STATO = "/var/lib/eduwisp-install"
 RISPOSTE = ("nome", "amministrazione", "porta", "email", "smtp", "smtp_porta", "smtp_utente", "smtp_password")
 
 
@@ -155,14 +155,14 @@ def avvio_del_sistema(disco):
 
 def servizi(r):
     """Primo avvio e risposte. Le risposte (con la password della posta) le cancella il primo avvio."""
-    esegui("cp", "-r", INSTALLA, T + "/opt/eduwisp-installa")
-    pa = T + "/opt/eduwisp-installa/primo-avvio"
-    esegui("chmod", "0755", pa + "/configura.sh")
+    esegui("cp", "-r", INSTALLA, T + "/opt/eduwisp-install")
+    pa = T + "/opt/eduwisp-install/first-boot"
+    esegui("chmod", "0755", pa + "/configure.sh")
     esegui("install", "-m", "0755", pa + "/eduwisp-backup-server", T + "/usr/local/sbin/eduwisp-backup-server")
-    esegui("install", "-m", "0644", pa + "/eduwisp-primo-avvio.service", T + "/etc/systemd/system/eduwisp-primo-avvio.service")
-    dentro("systemctl", "enable", "eduwisp-primo-avvio.service")
+    esegui("install", "-m", "0644", pa + "/eduwisp-first-boot.service", T + "/etc/systemd/system/eduwisp-first-boot.service")
+    dentro("systemctl", "enable", "eduwisp-first-boot.service")
     # Pannello di gestione (ADR-0033): utente admin con la password di root, da cambiare al primo accesso.
-    dentro("/usr/local/sbin/eduwisp-gestione", "utente", "iniziale", "admin", ingresso=r["root"] + "\n")
+    dentro("/usr/local/sbin/eduwisp-management", "utente", "iniziale", "admin", ingresso=r["root"] + "\n")
     base = STATO + "/risposte"
     os.makedirs(T + base, mode=0o700, exist_ok=True)
     os.chmod(T + STATO, 0o700)
@@ -179,14 +179,14 @@ def chiudi_disco():
 
 def installa():
     with open("/proc/cmdline") as f:
-        if os.geteuid() or "eduwisp.installatore" not in f.read().split() or not os.path.exists(SISTEMA):
+        if os.geteuid() or "eduwisp.installer" not in f.read().split() or not os.path.exists(SISTEMA):
             di(0, "Si può usare solo dall'immagine avviabile EduWISP.")
             return 1
     os.umask(0o022)
     r = json.load(sys.stdin)
     for k in ("archivi",) + RISPOSTE:
         r.setdefault(k, "")
-    for controllo in (controlli.dischi, controlli.rete, controlli.accesso, controlli.avvisi, controlli.amministratore):
+    for controllo in (checks.dischi, checks.rete, checks.accesso, checks.avvisi, checks.amministratore):
         errore = controllo(r)
         if errore:
             di(0, errore)
@@ -218,5 +218,5 @@ if __name__ == "__main__":
         sys.exit(installa())
     if sys.argv[1:] == ["riavvia"]:
         with open("/proc/cmdline") as f:
-            if "eduwisp.installatore" in f.read().split():
+            if "eduwisp.installer" in f.read().split():
                 subprocess.run(["systemctl", "reboot", "--force"], check=False)

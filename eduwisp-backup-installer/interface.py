@@ -16,10 +16,10 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
 
-import risposte as controlli  # noqa: E402
+import answers as checks  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-MOTORE = os.environ.get("EDUWISP_MOTORE", os.path.join(QUI, "motore.py"))
+ENGINE = os.environ.get("EDUWISP_ENGINE", os.path.join(QUI, "engine.py"))
 SEGRETI = ("root", "root2", "smtp_password")
 
 CSS = b"""
@@ -212,7 +212,7 @@ class Installatore(Gtk.Window):
         self.avanti.set_sensitive(passo != 6)
         self.avanti.set_label({6: "Cancella e installa", 8: "Riavvia"}.get(passo, "Avanti"))
         if passo == 3 and not self.campi["amministrazione"].get_text():
-            self.campi["amministrazione"].set_text(controlli.rete_di(self.r["ip"]))
+            self.campi["amministrazione"].set_text(checks.rete_di(self.r["ip"]))
         if passo != 5:
             self.mostra_password.set_active(False)
         if passo == 6:
@@ -237,10 +237,10 @@ class Installatore(Gtk.Window):
     def prosegui(self, _):
         self.leggi()
         if self.passo == 8:
-            subprocess.run([MOTORE, "riavvia"], check=False)
+            subprocess.run([ENGINE, "riavvia"], check=False)
             return
-        controllo = {1: controlli.dischi, 2: controlli.rete, 3: controlli.accesso, 4: controlli.avvisi,
-                     5: controlli.amministratore}.get(self.passo)
+        controllo = {1: checks.dischi, 2: checks.rete, 3: checks.accesso, 4: checks.avvisi,
+                     5: checks.amministratore}.get(self.passo)
         errore = controllo(self.r) if controllo else ""
         if errore:
             self.errore.set_text(errore)
@@ -251,7 +251,7 @@ class Installatore(Gtk.Window):
 
     def lavora(self):
         """Le risposte passano al motore su stdin: mai sulla riga di comando."""
-        p = subprocess.Popen([MOTORE, "installa"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        p = subprocess.Popen([ENGINE, "installa"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         p.stdin.write(json.dumps(self.r))
         p.stdin.close()
         ultimo = {}
@@ -270,7 +270,7 @@ class Installatore(Gtk.Window):
 
     def finito(self, esito, ultimo):
         if esito or ultimo.get("percento") != 100:
-            self.errore.set_text("Installazione non riuscita: " + ultimo.get("testo", "errore sconosciuto") + "  Registro: /var/log/eduwisp-installatore.log")
+            self.errore.set_text("Installazione non riuscita: " + ultimo.get("testo", "errore sconosciuto") + "  Registro: /var/log/eduwisp-installer.log")
             return
         ip = self.r["ip"].split("/")[0]
         self.dopo.set_text(f"Primo accesso, entro 24 ore e dalla rete di amministrazione:  ssh -p {self.r['porta']} root@{ip}\n\n"

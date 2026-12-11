@@ -5,7 +5,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import risposte as R  # noqa: E402
+import answers as R  # noqa: E402
 
 BUONE = dict(disco="/dev/sda", archivi="", ip="192.168.1.30/24", gateway="192.168.1.1", dns="9.9.9.9",
              nome="backup.example.org", amministrazione="192.168.1.0/24", porta="2400",
@@ -14,7 +14,7 @@ BUONE = dict(disco="/dev/sda", archivi="", ip="192.168.1.30/24", gateway="192.16
 POSTA = dict(email="admin@example.org", smtp="mail.example.org", smtp_porta="587", smtp_utente="admin@example.org", smtp_password="x" * 12)
 
 
-def test_risposte_buone():
+def test_answers_buone():
     assert [f(BUONE) for f in (R.dischi, R.rete, R.accesso, R.avvisi, R.amministratore)] == [""] * 5
     assert R.avvisi({**BUONE, **POSTA}) == ""
     assert R.dischi({**BUONE, "archivi": "/dev/sdb"}) == ""
@@ -29,7 +29,7 @@ def test_risposte_buone():
     (R.avvisi, {**POSTA, "smtp_porta": "porta"}),
     (R.amministratore, {"root": "corta", "root2": "corta"}), (R.amministratore, {"root2": "altra-password-1"}),
 ])
-def test_risposte_sbagliate(controllo, campi):
+def test_answers_sbagliate(controllo, campi):
     assert controllo({**BUONE, **campi})
 
 

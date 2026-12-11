@@ -45,20 +45,20 @@ Il comando stampa il valore di `eduwisp_backup_repo` da usare sul server EduWISP
 sudo apt install mmdebstrap squashfs-tools grub-pc-bin grub-common xorriso mtools dosfstools git
 git clone https://github.com/EduWISP/ansible-eduwisp-backup
 git clone https://github.com/EduWISP/eduwisp-family-iso
-sudo ./costruisci.sh ansible-eduwisp-backup "$(cat RUOLO)" eduwisp-family-iso "$(cat COMUNE)"
+sudo ./build.sh ansible-eduwisp-backup "$(cat ROLE)" eduwisp-family-iso "$(cat COMMON)"
 ```
 
-`RUOLO` fissa il commit del ruolo. `COMUNE` fissa il commit di [`eduwisp-family-iso`](https://github.com/EduWISP/eduwisp-family-iso) da cui arrivano le parti comuni: pannello di gestione, comodità di amministrazione, primo accesso SSH, logo e tema di avvio. Così il codice di sicurezza non è copiato in due posti.
+`ROLE` fissa il commit del ruolo. `COMMON` fissa il commit di [`eduwisp-family-iso`](https://github.com/EduWISP/eduwisp-family-iso) da cui arrivano le parti comuni: pannello di gestione, comodità di amministrazione, primo accesso SSH, logo e tema di avvio. Così il codice di sicurezza non è copiato in due posti.
 
 ## Com'è fatta / Layout
 
 | Percorso | Contenuto |
 |---|---|
-| `installatore-backup/interfaccia.py` | Schermate (GTK 3) |
-| `installatore-backup/risposte.py` | Controllo delle risposte, con test |
-| `installatore-backup/motore.py` | Partizioni, copia del sistema, avvio. Si rifiuta di partire fuori dalla ISO |
-| `primo-avvio/` | Applica il ruolo, distrugge le risposte, prepara primo accesso e pannello; `eduwisp-backup-server` per i server autorizzati |
-| `marchio/grub/` | Menu di avvio |
+| `eduwisp-backup-installer/interface.py` | Schermate (GTK 3) |
+| `eduwisp-backup-installer/answers.py` | Controllo delle risposte, con test |
+| `eduwisp-backup-installer/engine.py` | Partizioni, copia del sistema, avvio. Si rifiuta di partire fuori dalla ISO |
+| `first-boot/` | Applica il ruolo, distrugge le risposte, prepara primo accesso e pannello; `eduwisp-backup-server` per i server autorizzati |
+| `branding/grub/` | Menu di avvio |
 
 ## Licenza / License
 

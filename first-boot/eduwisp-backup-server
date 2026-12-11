@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 VARIABILI = "/etc/eduwisp-backup/variabili.json"
-BASE = "/opt/eduwisp-installa"
+BASE = "/opt/eduwisp-install"
 REGISTRO = "/var/log/eduwisp-backup-server.log"
 TIPI = ("ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-rsa")
 
@@ -42,7 +42,7 @@ def applica():
     print("Applico la configurazione (qualche minuto)…", flush=True)
     with open(REGISTRO, "a") as log:
         r = subprocess.run(["ansible-playbook", "-i", "localhost,", "-c", "local", "-e", "ansible_python_interpreter=/usr/bin/python3",
-                            "-e", "@" + VARIABILI, BASE + "/primo-avvio/backup.yml"], stdout=log, stderr=subprocess.STDOUT,
+                            "-e", "@" + VARIABILI, BASE + "/first-boot/backup.yml"], stdout=log, stderr=subprocess.STDOUT,
                            env=dict(os.environ, ANSIBLE_ROLES_PATH=BASE, ANSIBLE_NOCOLOR="1", ANSIBLE_PIPELINING="1"))
     if r.returncode:
         sys.exit(f"Non riuscito: guarda {REGISTRO}")

@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pytest
-      - run: python -m pytest -q installatore-backup/tests
-      - run: python -m compileall -q installatore-backup
-      - run: python -m py_compile primo-avvio/eduwisp-backup-server
-      - run: shellcheck -S warning costruisci.sh primo-avvio/configura.sh
+      - run: python -m pytest -q eduwisp-backup-installer/tests
+      - run: python -m compileall -q eduwisp-backup-installer
+      - run: python -m py_compile first-boot/eduwisp-backup-server
+      - run: shellcheck -S warning build.sh first-boot/configure.sh
