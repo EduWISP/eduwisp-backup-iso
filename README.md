@@ -6,9 +6,9 @@
 
 Immagine avviabile con un installatore grafico guidato: installa su Debian 13 il server che riceve i backup dei server EduWISP (scuola o family), con il ruolo [`ansible-eduwisp-backup`](https://github.com/EduWISP/ansible-eduwisp-backup) ([ADR-0017](https://eduwisp.org/docs/decisioni/0017-server-di-backup/)).
 
-> 🧪 **Versione alpha, non per la produzione.** Solo dati di esempio.
+> 🧪 **Versione beta, non per la produzione.** Solo dati di esempio.
 
-🇬🇧 *Bootable image with a guided graphical installer for the EduWISP backup server on Debian 13: append-only BorgBackup archives, already encrypted by the EduWISP servers, never exposed to the Internet. **Alpha, not for production.** The installer is in Italian for now.*
+🇬🇧 *Bootable image with a guided graphical installer for the EduWISP backup server on Debian 13: append-only BorgBackup archives, already encrypted by the EduWISP servers, never exposed to the Internet. **Beta, not for production.** The installer is in Italian for now.*
 
 ## Installare / Install
 

@@ -73,7 +73,7 @@ class Installatore(Gtk.Window):
         segno = GdkPixbuf.Pixbuf.new_from_file_at_scale(os.path.join(QUI, "eduwisp-mark.svg"), 84, 84, True)
         lato.pack_start(Gtk.Image(pixbuf=segno, halign=Gtk.Align.START), False, False, 0)
         lato.pack_start(etichetta("EduWISP", "marca"), False, False, 0)
-        lato.pack_start(etichetta("Backup · alpha"), False, False, 0)
+        lato.pack_start(etichetta("Backup · beta"), False, False, 0)
         self.voci = [etichetta(p) for p in self.PASSI]
         for i, v in enumerate(self.voci):
             lato.pack_start(v, False, False, 10 if i == 0 else 0)
@@ -121,7 +121,7 @@ class Installatore(Gtk.Window):
         b.add(etichetta("Ti servono: un indirizzo IP libero nella rete interna e la connessione a Internet."))
         b.add(etichetta("Il server di backup non va mai esposto a Internet: lo raggiungono solo la rete di amministrazione "
                         "e i server EduWISP autorizzati.", "avviso"))
-        b.add(etichetta("Versione alpha: usa solo dati di esempio.", "spiega"))
+        b.add(etichetta("Versione beta: usa solo dati di esempio.", "spiega"))
 
     def dischi(self, b):
         b.add(etichetta("Disco del sistema (viene cancellato):"))

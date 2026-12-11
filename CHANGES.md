@@ -2,4 +2,6 @@
 
 ## Non rilasciato / Unreleased
 
+- Passaggio a **beta** (1.0.0-beta.1), allineata ad app e piattaforma; resta l'avviso «non per la produzione». / *Moved to beta (1.0.0-beta.1); non-production warning remains.*
+
 - Versione alpha: installatore grafico guidato, un solo disco (o un disco a parte per gli archivi), rete manuale, Secure Boot, avvisi via email facoltativi, configurazione al primo avvio con `ansible-eduwisp-backup`, primo accesso SSH obbligatorio, pannello web di gestione in sola lettura (ADR-0033), comando `eduwisp-backup-server` per i server autorizzati. / *Alpha: guided installer for the EduWISP backup server.*
