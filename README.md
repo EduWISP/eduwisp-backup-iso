@@ -2,6 +2,8 @@
 
 # eduwisp-backup-iso
 
+> ⚠️ **Deprecato / Deprecated.** Il Backup è ora un **componente della ISO unica [eduwisp-iso](https://github.com/EduWISP/eduwisp-iso)**: all'installazione scegli «Backup». Questo repository non è più mantenuto. / *Backup is now a component of the unified ISO [eduwisp-iso](https://github.com/EduWISP/eduwisp-iso); this repo is no longer maintained.*
+
 **ISO di installazione di EduWISP Backup** · *Backup server installation ISO*
 
 Immagine avviabile con un installatore grafico guidato: installa su Debian 13 il server che riceve i backup dei server EduWISP (scuola o family), con il ruolo [`ansible-eduwisp-backup`](https://github.com/EduWISP/ansible-eduwisp-backup) ([ADR-0017](https://eduwisp.org/docs/decisioni/0017-server-di-backup/)).
